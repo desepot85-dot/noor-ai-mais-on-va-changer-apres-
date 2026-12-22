@@ -1,0 +1,254 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'desepot85@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAudioStatus(status) {
+      return status is string && status.size() <= 16 && status in ['pending', 'uploaded', 'published'];
+    }
+
+    function isValidProprietaryAudioUrl(url) {
+      return url == null || (
+        url is string &&
+        url.size() >= 8 &&
+        url.size() <= 512 &&
+        url.matches('^(gs://[a-z0-9._-]+/[a-zA-Z0-9._/-]+|https://storage\\.googleapis\\.com/[a-z0-9._-]+/[a-zA-Z0-9._/-]+)$')
+      );
+    }
+
+    // --- Validation Blueprints (Synchronized with firebase-blueprint.json) ---
+    function isValidSurah(data) {
+      return data.keys().hasAll([
+          'id',
+          'name_arabic',
+          'name_simple',
+          'name_french',
+          'revelation_place',
+          'revelation_order',
+          'verses_count',
+          'bismillah_pre',
+          'pages_range',
+          'custom_surah_audio_url',
+          'audio_status'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'name_arabic',
+          'name_simple',
+          'name_french',
+          'revelation_place',
+          'revelation_order',
+          'verses_count',
+          'bismillah_pre',
+          'pages_range',
+          'custom_surah_audio_url',
+          'audio_status'
+        ]) &&
+        data.id is int && data.id >= 1 && data.id <= 114 &&
+        data.name_arabic is string && data.name_arabic.size() >= 1 && data.name_arabic.size() <= 120 &&
+        data.name_simple is string && data.name_simple.size() >= 1 && data.name_simple.size() <= 120 &&
+        data.name_french is string && data.name_french.size() >= 1 && data.name_french.size() <= 160 &&
+        data.revelation_place is string && data.revelation_place.size() <= 16 && data.revelation_place in ['makkah', 'madinah'] &&
+        data.revelation_order is int && data.revelation_order >= 1 && data.revelation_order <= 114 &&
+        data.verses_count is int && data.verses_count >= 3 && data.verses_count <= 286 &&
+        data.bismillah_pre is bool && ((data.id == 1 || data.id == 9) ? data.bismillah_pre == false : data.bismillah_pre == true) &&
+        data.pages_range is list && data.pages_range.size() == 2 &&
+        data.pages_range[0] is int && data.pages_range[1] is int &&
+        data.pages_range[0] >= 1 && data.pages_range[1] <= 604 && data.pages_range[0] <= data.pages_range[1] &&
+        isValidProprietaryAudioUrl(data.custom_surah_audio_url) &&
+        isValidAudioStatus(data.audio_status);
+    }
+
+    function isValidAyah(data) {
+      return data.keys().hasAll([
+          'id',
+          'surah_id',
+          'ayah_number',
+          'verse_key',
+          'text_uthmani',
+          'text_imlaei_clean',
+          'translation_fr',
+          'juz_number',
+          'hizb_number',
+          'page_number',
+          'sajdah_type',
+          'custom_audio_url',
+          'audio_status'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'surah_id',
+          'ayah_number',
+          'verse_key',
+          'text_uthmani',
+          'text_imlaei_clean',
+          'translation_fr',
+          'juz_number',
+          'hizb_number',
+          'page_number',
+          'sajdah_type',
+          'custom_audio_url',
+          'audio_status'
+        ]) &&
+        data.id is int && data.id >= 1 && data.id <= 6236 &&
+        data.surah_id is int && data.surah_id >= 1 && data.surah_id <= 114 &&
+        data.ayah_number is int && data.ayah_number >= 1 && data.ayah_number <= 286 &&
+        data.verse_key is string && data.verse_key.size() >= 3 && data.verse_key.size() <= 10 &&
+        data.verse_key.matches('^([1-9]|[1-9][0-9]|10[0-9]|11[0-4]):[1-9][0-9]{0,2}$') &&
+        data.text_uthmani is string && data.text_uthmani.size() >= 1 && data.text_uthmani.size() <= 4000 &&
+        data.text_imlaei_clean is string && data.text_imlaei_clean.size() >= 1 && data.text_imlaei_clean.size() <= 4000 &&
+        data.translation_fr is string && data.translation_fr.size() >= 1 && data.translation_fr.size() <= 4000 &&
+        data.juz_number is int && data.juz_number >= 1 && data.juz_number <= 30 &&
+        data.hizb_number is int && data.hizb_number >= 1 && data.hizb_number <= 60 &&
+        data.page_number is int && data.page_number >= 1 && data.page_number <= 604 &&
+        (data.sajdah_type == null || (data.sajdah_type is string && data.sajdah_type.size() <= 32 && data.sajdah_type in ['recommended', 'obligatory'])) &&
+        isValidProprietaryAudioUrl(data.custom_audio_url) &&
+        isValidAudioStatus(data.audio_status);
+    }
+
+    function isValidDataAuditLog(data) {
+      return data.keys().hasAll([
+          'id',
+          'imported_at',
+          'primary_source',
+          'mirror_source',
+          'translation_source',
+          'translator_attribution',
+          'surahs_count',
+          'ayahs_count',
+          'sha256_hash',
+          'audio_compliance_flag',
+          'status'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'imported_at',
+          'primary_source',
+          'mirror_source',
+          'translation_source',
+          'translator_attribution',
+          'surahs_count',
+          'ayahs_count',
+          'sha256_hash',
+          'audio_compliance_flag',
+          'status'
+        ]) &&
+        data.id is string && isValidId(data.id) &&
+        data.imported_at is string && data.imported_at.size() >= 10 && data.imported_at.size() <= 64 &&
+        data.primary_source is string && data.primary_source.size() >= 1 && data.primary_source.size() <= 200 &&
+        data.mirror_source is string && data.mirror_source.size() >= 1 && data.mirror_source.size() <= 200 &&
+        data.translation_source is string && data.translation_source.size() >= 1 && data.translation_source.size() <= 200 &&
+        data.translator_attribution is string && data.translator_attribution.size() >= 1 && data.translator_attribution.size() <= 120 &&
+        data.surahs_count is int && data.surahs_count == 114 &&
+        data.ayahs_count is int && data.ayahs_count == 6236 &&
+        data.sha256_hash is string && data.sha256_hash.size() == 64 && data.sha256_hash.matches('^[a-f0-9]{64}$') &&
+        data.audio_compliance_flag is string && data.audio_compliance_flag == 'NO_EXTERNAL_AUDIO_COPYRIGHT_CLEAN' &&
+        data.status is string && data.status == 'VERIFIED_6236_COMPLETE';
+    }
+
+    // --- Collection: surahs (114 canonical chapters, public non-PII scripture, admin audio-only update) ---
+    match /surahs/{surahId} {
+      allow get: if isValidId(surahId) && resource.data.id is int && resource.data.id >= 1 && resource.data.id <= 114;
+      allow list: if resource.data.id is int && resource.data.id >= 1 && resource.data.id <= 114;
+      allow create: if isSignedIn() &&
+        isValidId(surahId) &&
+        isValidSurah(incoming()) &&
+        surahId == string(incoming().id) &&
+        incoming().custom_surah_audio_url == null &&
+        incoming().audio_status == 'pending' &&
+        isAdmin();
+      allow update: if isSignedIn() &&
+        isValidId(surahId) &&
+        isValidSurah(incoming()) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['custom_surah_audio_url', 'audio_status']) &&
+        incoming().id == existing().id &&
+        incoming().name_arabic == existing().name_arabic &&
+        incoming().name_simple == existing().name_simple &&
+        incoming().name_french == existing().name_french &&
+        incoming().verses_count == existing().verses_count &&
+        incoming().bismillah_pre == existing().bismillah_pre;
+      allow delete: if false;
+    }
+
+    // --- Collection: ayahs (6,236 canonical verses, immutable text, admin audio-only update) ---
+    match /ayahs/{ayahId} {
+      allow get: if isValidId(ayahId) && resource.data.id is int && resource.data.id >= 1 && resource.data.id <= 6236;
+      allow list: if resource.data.surah_id is int && resource.data.surah_id >= 1 && resource.data.surah_id <= 114;
+      allow create: if isSignedIn() &&
+        isValidId(ayahId) &&
+        isValidAyah(incoming()) &&
+        ayahId == string(incoming().id) &&
+        incoming().custom_audio_url == null &&
+        incoming().audio_status == 'pending' &&
+        isAdmin() &&
+        exists(/databases/$(database)/documents/surahs/$(string(incoming().surah_id)));
+      allow update: if isSignedIn() &&
+        isValidId(ayahId) &&
+        isValidAyah(incoming()) &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['custom_audio_url', 'audio_status']) &&
+        incoming().id == existing().id &&
+        incoming().surah_id == existing().surah_id &&
+        incoming().ayah_number == existing().ayah_number &&
+        incoming().verse_key == existing().verse_key &&
+        incoming().text_uthmani == existing().text_uthmani &&
+        incoming().text_imlaei_clean == existing().text_imlaei_clean &&
+        incoming().translation_fr == existing().translation_fr;
+      allow delete: if false;
+    }
+
+    // --- Collection: data_audit_logs (Immutable cryptographic verification provenance) ---
+    match /data_audit_logs/{logId} {
+      allow get: if isValidId(logId) && resource.data.status == 'VERIFIED_6236_COMPLETE';
+      allow list: if resource.data.status == 'VERIFIED_6236_COMPLETE';
+      allow create: if isSignedIn() &&
+        isValidId(logId) &&
+        isValidDataAuditLog(incoming()) &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- Collection: admins (Trusted admin lookup, strictly isolated, zero client writes) ---
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

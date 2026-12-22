@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  --font-arabic: var(--font-amiri), "Amiri", serif;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #050a10;
+  color: #f8fafc;
+}
+
+@keyframes noorFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes cardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes auroraBreathe {
+  0%,
+  100% {
+    opacity: 0.92;
+    transform: translate3d(-50%, -50%, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.035);
+  }
+}
+
+@keyframes orbitPulse {
+  0%,
+  100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes spinOrbitCW {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg);
+  }
+}
+
+@keyframes spinOrbitCCW {
+  from {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) rotate(-360deg);
+  }
+}
+
+@keyframes pillarMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-noor-float {
+  animation: noorFloat 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-card-float {
+  animation: cardFloat 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-aurora-breathe {
+  animation: auroraBreathe 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-orbit-cw-slow {
+  animation: spinOrbitCW 68s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-ccw-slow {
+  animation: spinOrbitCCW 84s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-cw-med {
+  animation: spinOrbitCW 96s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-ccw-med {
+  animation: spinOrbitCCW 112s linear infinite;
+  will-change: transform;
+}
+
+@keyframes stageFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-stage-fade {
+  animation: stageFade 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pillar-marquee {
+  animation: pillarMarquee 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-pillar-marquee:hover,
+.animate-pillar-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+.orbit-paused {
+  animation-play-state: paused !important;
+}
+
+.font-arabic {
+  font-family: var(--font-amiri), "Amiri", serif;
+}
+
+.noor-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.noor-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.noor-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.25);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-noor-float,
+  .animate-card-float,
+  .animate-aurora-breathe,
+  .animate-orbit-cw-slow,
+  .animate-orbit-ccw-slow,
+  .animate-orbit-cw-med,
+  .animate-orbit-ccw-med,
+  .animate-pillar-marquee {
+    animation: none;
+  }
+}

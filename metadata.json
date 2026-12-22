@@ -1,0 +1,8 @@
+{
+  "name": "Noor AI",
+  "description": "Compagnon spirituel spatial pour explorer le Coran, les Hadiths, la Sîra, l'Arabe et le Ramadan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

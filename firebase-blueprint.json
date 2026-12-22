@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "Surah": {
+      "title": "Surah",
+      "description": "Canonical chapter of the Holy Quran (1 to 114, Hafs 'an 'Asim — King Fahd Complex Medina Mushaf).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Canonical Surah number (1 to 114)."
+        },
+        "name_arabic": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Official Arabic name of the Surah in UTF-8."
+        },
+        "name_simple": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Standard Latin transliteration (e.g., Al-Fatihah)."
+        },
+        "name_french": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Official French translated title (e.g., L'Ouverture)."
+        },
+        "revelation_place": {
+          "type": "string",
+          "enum": ["makkah", "madinah"],
+          "maxLength": 16,
+          "description": "Place of revelation."
+        },
+        "revelation_order": {
+          "type": "integer",
+          "description": "Chronological revelation order (1 to 114)."
+        },
+        "verses_count": {
+          "type": "integer",
+          "description": "Exact canonical number of verses in this Surah."
+        },
+        "bismillah_pre": {
+          "type": "boolean",
+          "description": "False strictly for Surah 1 and Surah 9; true for the other 112 Surahs."
+        },
+        "pages_range": {
+          "type": "array",
+          "description": "Start and end Mushaf Al-Madinah page numbers [startPage, endPage] (1..604)."
+        },
+        "custom_surah_audio_url": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^(gs://[a-z0-9._-]+/[a-zA-Z0-9._/-]+|https://storage\\.googleapis\\.com/[a-z0-9._-]+/[a-zA-Z0-9._/-]+)$",
+          "description": "Nullable proprietary audio URL hosted in our own Google Cloud Storage bucket (null by default)."
+        },
+        "audio_status": {
+          "type": "string",
+          "enum": ["pending", "uploaded", "published"],
+          "maxLength": 16,
+          "description": "Lifecycle status of proprietary Surah audio recording."
+        }
+      },
+      "required": [
+        "id",
+        "name_arabic",
+        "name_simple",
+        "name_french",
+        "revelation_place",
+        "revelation_order",
+        "verses_count",
+        "bismillah_pre",
+        "pages_range",
+        "custom_surah_audio_url",
+        "audio_status"
+      ]
+    },
+    "Ayah": {
+      "title": "Ayah",
+      "description": "Canonical verse of the Holy Quran (1 to 6236, Hafs 'an 'Asim — Medina Mushaf).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Global sequential verse identifier (1 to 6236)."
+        },
+        "surah_id": {
+          "type": "integer",
+          "description": "Parent Surah identifier (1 to 114)."
+        },
+        "ayah_number": {
+          "type": "integer",
+          "description": "Verse number within its Surah."
+        },
+        "verse_key": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^([1-9]|[1-9][0-9]|10[0-9]|11[0-4]):[1-9][0-9]{0,2}$",
+          "description": "Unique canonical verse key from 1:1 to 114:6."
+        },
+        "text_uthmani": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Immutable official Uthmani Arabic script (King Fahd Complex)."
+        },
+        "text_imlaei_clean": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Normalized Arabic Imlaei text without diacritics for exact search."
+        },
+        "translation_fr": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Authenticated French translation by Muhammad Hamidullah (King Fahd Complex revision)."
+        },
+        "juz_number": {
+          "type": "integer",
+          "description": "Juz number (1 to 30)."
+        },
+        "hizb_number": {
+          "type": "integer",
+          "description": "Hizb number (1 to 60)."
+        },
+        "page_number": {
+          "type": "integer",
+          "description": "Medina Mushaf page number (1 to 604)."
+        },
+        "sajdah_type": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Nullable sajdah classification (recommended/obligatory or null)."
+        },
+        "custom_audio_url": {
+          "type": "string",
+          "maxLength": 512,
+          "pattern": "^(gs://[a-z0-9._-]+/[a-zA-Z0-9._/-]+|https://storage\\.googleapis\\.com/[a-z0-9._-]+/[a-zA-Z0-9._/-]+)$",
+          "description": "Nullable proprietary audio URL hosted in our own Google Cloud Storage bucket (null by default)."
+        },
+        "audio_status": {
+          "type": "string",
+          "enum": ["pending", "uploaded", "published"],
+          "maxLength": 16,
+          "description": "Lifecycle status of proprietary Ayah audio recording."
+        }
+      },
+      "required": [
+        "id",
+        "surah_id",
+        "ayah_number",
+        "verse_key",
+        "text_uthmani",
+        "text_imlaei_clean",
+        "translation_fr",
+        "juz_number",
+        "hizb_number",
+        "page_number",
+        "sajdah_type",
+        "custom_audio_url",
+        "audio_status"
+      ]
+    },
+    "DataAuditLog": {
+      "title": "DataAuditLog",
+      "description": "Cryptographic verification and provenance audit log for official Quran data ingestion.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Audit log identifier."
+        },
+        "imported_at": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO-8601 UTC timestamp of verified ingestion."
+        },
+        "primary_source": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Primary official API source identifier."
+        },
+        "mirror_source": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Cross-check mirror API source identifier."
+        },
+        "translation_source": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Official French translation source identifier."
+        },
+        "translator_attribution": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Official translator attribution (Muhammad Hamidullah)."
+        },
+        "surahs_count": {
+          "type": "integer",
+          "description": "Verified Surah count (must equal 114)."
+        },
+        "ayahs_count": {
+          "type": "integer",
+          "description": "Verified Ayah count (must equal 6236)."
+        },
+        "sha256_hash": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 digest of all 6236 verified verses."
+        },
+        "audio_compliance_flag": {
+          "type": "string",
+          "enum": ["NO_EXTERNAL_AUDIO_COPYRIGHT_CLEAN"],
+          "maxLength": 64,
+          "description": "Explicit proof that zero external third-party audio URLs were imported."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["VERIFIED_6236_COMPLETE"],
+          "maxLength": 64,
+          "description": "Final integrity verification status."
+        }
+      },
+      "required": [
+        "id",
+        "imported_at",
+        "primary_source",
+        "mirror_source",
+        "translation_source",
+        "translator_attribution",
+        "surahs_count",
+        "ayahs_count",
+        "sha256_hash",
+        "audio_compliance_flag",
+        "status"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator lookup document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 16,
+          "description": "Administrator role designation."
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/surahs/{surahId}": {
+      "schema": { "$ref": "#/entities/Surah" },
+      "description": "114 canonical Surahs of the Holy Quran (Medina Mushaf, Hafs 'an 'Asim)."
+    },
+    "/ayahs/{ayahId}": {
+      "schema": { "$ref": "#/entities/Ayah" },
+      "description": "6,236 canonical Ayahs of the Holy Quran with Uthmani text, clean Imlaei text, and Hamidullah French translation."
+    },
+    "/data_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DataAuditLog" },
+      "description": "Immutable cryptographic provenance and integrity logs for official Quran dataset imports."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Server-managed administrator role records for audio management access control."
+    }
+  }
+}
